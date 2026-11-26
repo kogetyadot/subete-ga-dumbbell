@@ -142,6 +142,9 @@ export class SoundManager implements ISoundManager {
       case 'mastery_up':
         this.playMasteryUp(ctx, ev.level);
         break;
+      case 'weight_unlocked':
+        this.playRecipeDiscovered(ctx);
+        break;
       case 'recipe_discovered':
         this.playRecipeDiscovered(ctx);
         break;

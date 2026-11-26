@@ -270,6 +270,12 @@ export class GameStore implements IGameStore {
       if (this.save.unlockedWeightIds.includes(w.id)) continue;
       if (gateStr >= w.unlockStrength) {
         this.save.unlockedWeightIds.push(w.id);
+        this.emitEvent({
+          type: 'weight_unlocked',
+          weightId: w.id,
+          weightName: w.name,
+          massKg: w.massKg,
+        });
       }
     }
   }

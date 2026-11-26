@@ -2835,3 +2835,415 @@ button:disabled {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   INTUITIVE FTUE: NEXT-GOAL NAVIGATOR, DIEGETIC RING, STEER GLOW & GUIDE
+   ========================================================================== */
+
+.goal-bar {
+  pointer-events: auto;
+  width: min(440px, 92vw);
+  padding: 6px 11px 7px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid rgba(255, 209, 102, 0.32);
+  background: rgba(9, 14, 28, 0.84);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.goal-bar.is-action-ready.tone-cyan {
+  border-color: var(--cyan);
+  box-shadow: 0 0 22px rgba(0, 245, 212, 0.36);
+}
+
+.goal-bar.is-action-ready.tone-gold {
+  border-color: var(--gold);
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.45);
+}
+
+.goal-bar.is-action-ready.tone-amber {
+  border-color: var(--amber);
+  box-shadow: 0 0 20px rgba(255, 123, 41, 0.42);
+}
+
+.goal-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.goal-tag {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.2);
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.goal-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goal-meta {
+  flex: 0 0 auto;
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.btn-goal-action {
+  flex: 0 0 auto;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(135deg, var(--gold), #ff9f1c);
+  color: #0b1020;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(255, 209, 102, 0.45);
+  animation: goalBtnPulse 1.3s ease-in-out infinite;
+}
+
+.goal-bar.tone-cyan .btn-goal-action {
+  background: linear-gradient(135deg, var(--cyan), #38bdf8);
+  box-shadow: 0 4px 14px rgba(0, 245, 212, 0.45);
+}
+
+@keyframes goalBtnPulse {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow: 0 4px 12px rgba(255, 209, 102, 0.4);
+  }
+  50% {
+    filter: brightness(1.16);
+    box-shadow: 0 0 22px rgba(255, 209, 102, 0.9);
+  }
+}
+
+.goal-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.goal-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber), var(--gold), var(--cyan));
+  transition: width 0.16s ease-out;
+}
+
+/* Diegetic On-Hero Timing Ring */
+.diegetic-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 16;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: transform, opacity;
+}
+
+.diegetic-ring.is-visible {
+  opacity: 1;
+}
+
+.diegetic-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.diegetic-svg {
+  width: 74px;
+  height: 74px;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.65));
+  transition: transform 0.12s ease;
+}
+
+.diegetic-track {
+  fill: rgba(9, 14, 28, 0.28);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 6;
+}
+
+.diegetic-sweet {
+  fill: none;
+  stroke: rgba(255, 209, 102, 0.55);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.diegetic-progress {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  transition: stroke 0.1s ease;
+}
+
+.diegetic-ring.is-lockout .diegetic-svg {
+  transform: rotate(-90deg) scale(1.14);
+  filter: drop-shadow(0 0 18px rgba(255, 209, 102, 0.95));
+}
+
+.diegetic-ring.is-lockout .diegetic-progress {
+  stroke: var(--gold);
+}
+
+.diegetic-ring.is-starter .diegetic-core {
+  animation: starterBob 1.3s ease-in-out infinite;
+}
+
+@keyframes starterBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.diegetic-cue {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(9, 14, 28, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.diegetic-ring.is-lockout .diegetic-cue {
+  background: linear-gradient(135deg, var(--gold), #ffb703);
+  border-color: #fff;
+  color: #0b1020;
+  font-size: 12.5px;
+  box-shadow: 0 0 20px rgba(255, 209, 102, 0.9);
+}
+
+.diegetic-ring.is-heavy .diegetic-cue {
+  background: rgba(255, 77, 109, 0.92);
+  border-color: #ffd166;
+}
+
+.diegetic-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 123, 41, 0.94);
+  border: 1px solid #fff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 0 16px rgba(255, 123, 41, 0.75);
+  animation: goalBtnPulse 0.45s ease-in-out infinite;
+}
+
+/* Labeled Steer Buttons & Directional Counter-Steer Glow */
+.btn-steer {
+  width: auto;
+  min-width: 58px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 16px;
+}
+
+.steer-lbl {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--text-dim);
+}
+
+.btn-steer.is-guided {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(255, 123, 41, 0.85), rgba(255, 183, 3, 0.85));
+  color: #0b1020;
+  box-shadow: 0 0 20px rgba(255, 209, 102, 0.8);
+  animation: goalBtnPulse 0.55s ease-in-out infinite;
+}
+
+.btn-steer.is-guided .steer-lbl {
+  color: #0b1020;
+}
+
+.btn-lift-hold.is-invite-pulse {
+  animation: liftInvitePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes liftInvitePulse {
+  0%, 100% {
+    box-shadow: 0 10px 26px rgba(255, 123, 41, 0.48), 0 0 0 0 rgba(255, 209, 102, 0.55);
+  }
+  50% {
+    box-shadow: 0 12px 30px rgba(255, 123, 41, 0.75), 0 0 0 8px rgba(255, 209, 102, 0);
+  }
+}
+
+.gauge-balance.is-calm {
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+/* Quick Guide 3-Step Modal */
+.guide-modal-card {
+  text-align: left;
+  width: min(470px, 100%);
+}
+
+.guide-modal-card .modal-title {
+  text-align: center;
+}
+
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gs-num {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  color: #0b1020;
+  font-family: var(--font-tech);
+  font-size: 14px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.gs-body strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 3px;
+}
+
+.gs-body p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+@media (max-width: 640px) {
+  .goal-bar {
+    width: 100%;
+    padding: 5px 9px 6px;
+  }
+  .goal-text {
+    font-size: 11px;
+  }
+  .btn-steer {
+    min-width: 48px;
+    padding: 0 7px;
+  }
+  .diegetic-svg {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.stat-lbl {
+  white-space: nowrap;
+}
+
+.hud-layer.has-drawer-open .goal-bar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.hud-layer.is-rep-zero .arcade-dock {
+  opacity: 0.52;
+  transition: opacity 0.25s ease;
+}
+
+.hud-layer.is-rep-zero .arcade-dock:hover {
+  opacity: 0.95;
+}
+
+.transfer-textarea {
+  padding: 10px 12px;
+  overflow-y: auto;
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .goal-bar {
+    display: flex;
+    width: min(360px, 52vw);
+    padding: 3px 9px 4px;
+    gap: 3px;
+  }
+  .goal-text {
+    font-size: 10.5px;
+  }
+  .goal-meta {
+    font-size: 10px;
+  }
+  .goal-track {
+    height: 3px;
+  }
+  .gauge-lbl {
+    display: block !important;
+    font-size: 9px;
+    margin-bottom: 1px;
+  }
+  .diegetic-svg {
+    width: 54px;
+    height: 54px;
+  }
+  .diegetic-cue {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  .btn-steer {
+    min-width: 44px;
+    padding: 0 7px;
+    height: 38px;
+  }
+  .steer-lbl {
+    font-size: 10px;
+  }
+}
+

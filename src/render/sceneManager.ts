@@ -328,14 +328,15 @@ export class SceneManager {
     let lookY: number;
 
     if (this.titleShowcaseActive) {
-      // Title showcase: place orbiting hero prominently on the right third on desktop
-      // so the title card on the center/left doesn't hide the character!
+      // Title showcase: place orbiting hero prominently on the right third on desktop,
+      // and cleanly in the upper half on portrait mobile so the bottom title card never crops the hero!
       const orbitAngle = 0.45 + Math.sin(this.showcaseTime * 0.36) * 0.42;
-      desiredX = Math.sin(orbitAngle) * baseDist * 0.78 - (isPortrait ? 0 : 0.75 * heroScale);
-      desiredZ = Math.cos(orbitAngle) * baseDist * 0.86;
-      desiredY = targetY + 0.5 * heroScale;
+      const portraitTitlePull = isPortrait ? 1.12 : 0.86;
+      desiredX = Math.sin(orbitAngle) * baseDist * (isPortrait ? 0.55 : 0.78) - (isPortrait ? 0 : 0.75 * heroScale);
+      desiredZ = Math.cos(orbitAngle) * baseDist * portraitTitlePull;
+      desiredY = isPortrait ? targetY + 0.95 * heroScale : targetY + 0.5 * heroScale;
       lookX = isPortrait ? 0 : -0.85 * heroScale;
-      lookY = targetY + 0.08 * heroScale;
+      lookY = isPortrait ? totalVerticalSpan * 0.14 : targetY + 0.08 * heroScale;
     } else {
       // Heroic 3/4 dynamic angle separates hero face/chest/arms and weight cleanly in depth
       const angleCamX = (isPortrait ? 1.25 : 1.65) * heroScale;

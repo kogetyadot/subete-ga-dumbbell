@@ -94,6 +94,7 @@ function bootstrap(): void {
   const keysHeld = new Set<string>();
   let stagePointerDown = false;
   let stagePointerStartX = 0;
+  let stagePointerStartMs = 0;
   let stagePointerSteer = 0;
   let keyboardLiftHeld = false;
 
@@ -216,6 +217,7 @@ function bootstrap(): void {
     sound.unlock();
     stagePointerDown = true;
     stagePointerStartX = e.clientX;
+    stagePointerStartMs = performance.now();
     stagePointerSteer = 0;
     canvasContainer.setPointerCapture?.(e.pointerId);
     syncUnifiedInput();
@@ -232,9 +234,12 @@ function bootstrap(): void {
     if (!stagePointerDown) return;
     stagePointerDown = false;
     stagePointerSteer = 0;
+    const heldMs = performance.now() - stagePointerStartMs;
     const p = store.getPhysics();
     if (!keyboardLiftHeld && p.lockoutWindow > 0.15) {
       store.triggerLockoutTap();
+    } else if (!keyboardLiftHeld && heldMs < 320 && p.height < 0.38 && !p.hasPeaked && !p.featherweightMode) {
+      ui.showHoldNudge();
     }
     syncUnifiedInput();
   };

@@ -29,7 +29,8 @@ export type IconName =
   | 'plus'
   | 'minus'
   | 'copy'
-  | 'key';
+  | 'key'
+  | 'help';
 
 const ICON_BODIES: Record<IconName, string> = {
   dumbbell:
@@ -94,6 +95,8 @@ const ICON_BODIES: Record<IconName, string> = {
     '<rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
   key:
     '<circle cx="8" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.2 12H21M17.5 12v3.2M20.5 12v2.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  help:
+    '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/>',
 };
 
 export function iconSvg(name: IconName, className = ''): string {

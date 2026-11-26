@@ -365,6 +365,7 @@ export type GameEvent =
   | { type: 'fever_start' }
   | { type: 'limit_break_start' }
   | { type: 'mastery_up'; weightId: string; weightName: string; level: number }
+  | { type: 'weight_unlocked'; weightId: string; weightName: string; massKg: number }
   | { type: 'recipe_discovered'; recipeId: string; name: string }
   | { type: 'area_unlocked'; areaId: AreaId; areaName: string }
   | { type: 'trial_started'; areaId: AreaId; areaName: string; weightName: string }

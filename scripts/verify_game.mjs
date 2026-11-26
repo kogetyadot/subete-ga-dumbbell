@@ -53,11 +53,20 @@ async function assertInViewport(page, selector, vp, label) {
   return box;
 }
 
-async function performManualRep(page, holdMs = 750) {
+async function performManualRep(page, maxWaitMs = 4500) {
+  const startSnap = await page.evaluate(() => window.__GAME_DEBUG__.store.getSnapshot());
+  const startReps = startSnap.save.records.totalReps;
   await page.keyboard.down('Space');
-  await page.waitForTimeout(holdMs);
+  const start = Date.now();
+  while (Date.now() - start < maxWaitMs) {
+    await page.waitForTimeout(160);
+    const snap = await page.evaluate(() => window.__GAME_DEBUG__.store.getSnapshot());
+    if (snap.save.records.totalReps > startReps || snap.physics.lockoutWindow > 0.25 || snap.physics.height >= 0.89) {
+      break;
+    }
+  }
   await page.keyboard.up('Space');
-  await page.waitForTimeout(260);
+  await page.waitForTimeout(320);
 }
 
 async function run() {
@@ -136,26 +145,43 @@ async function run() {
 
     await page.screenshot({ path: path.join(OUT_DIR, '01_title_desktop.png') });
 
-    // Start play
+    // Start play (FTUE Rep 0 State)
     await page.click('#btn-start-game');
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(600);
     await checkViewportClean(page, 'Desktop Play Start');
     await assertInViewport(page, '#btn-lift-hold', desktopVp, 'Desktop HUD');
+    await assertInViewport(page, '#hud-goal-bar', desktopVp, 'Desktop Goal Bar');
     await assertInViewport(page, '#btn-dock-weights', desktopVp, 'Desktop HUD');
     await assertInViewport(page, '#btn-dock-codex', desktopVp, 'Desktop HUD');
+    await page.screenshot({ path: path.join(OUT_DIR, '02a_ftue_start_desktop.png') });
+
+    // Open & verify 3-step visual Quick-Guide Modal
+    await page.click('#btn-open-guide');
+    await page.waitForTimeout(250);
+    await checkViewportClean(page, 'Desktop Quick Guide Modal');
+    await page.screenshot({ path: path.join(OUT_DIR, '02c_guide_modal_desktop.png') });
+    await page.click('#btn-guide-close');
+    await page.waitForTimeout(200);
 
     // Verify real manual lifting increases reps, strength, muscle, pump
     const beforePlay = await page.evaluate(() => window.__GAME_DEBUG__.store.getSnapshot());
-    await performManualRep(page, 1100);
-    await performManualRep(page, 1100);
-    await performManualRep(page, 1100);
+    await performManualRep(page);
+    await performManualRep(page);
 
-    // Mid-lift action shot while holding
+    // Mid-lift action shot while holding (with Diegetic Ring & 1-click Goal CTA visible!)
     await page.keyboard.down('Space');
-    await page.waitForTimeout(420);
+    await page.waitForTimeout(450);
     await page.screenshot({ path: path.join(OUT_DIR, '02_gym_lifting_desktop.png') });
     await page.keyboard.up('Space');
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(320);
+
+    // Verify 1-click Next-Goal CTA button works when actionable (e.g., first upgrade / weight equip)
+    const goalActionVisible = await page.locator('#btn-goal-action').isVisible().catch(() => false);
+    if (goalActionVisible) {
+      await page.screenshot({ path: path.join(OUT_DIR, '02b_ftue_goal_action_desktop.png') });
+      await page.click('#btn-goal-action');
+      await page.waitForTimeout(250);
+    }
 
     const afterManual = await page.evaluate(() => window.__GAME_DEBUG__.store.getSnapshot());
     summary.manualProgress = {
@@ -165,6 +191,7 @@ async function run() {
       afterStr: afterManual.save.strength,
       afterMuscle: afterManual.save.muscleMass,
       afterPump: afterManual.save.pumpEnergy,
+      goalActionTriggered: goalActionVisible,
     };
 
     // Check audio status after gesture unlock

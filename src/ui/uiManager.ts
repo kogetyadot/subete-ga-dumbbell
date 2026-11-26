@@ -1,6 +1,6 @@
 import type { GameEvent } from '../types/game';
 import type { IGameStore, ISoundManager } from '../types/interfaces';
-import { formatNumber } from '../utils/format';
+import { formatMass, formatNumber } from '../utils/format';
 import { DrawersView } from './drawers';
 import { HudView, type DrawerKind } from './hud';
 import { OverlaysView } from './overlays';
@@ -42,6 +42,13 @@ export class UIManager {
         this.hooks.onDrawerChange(false);
         this.showTitleScreen();
       },
+      onOpenGuide: () => {
+        this.overlays.showGuide();
+      },
+      onToast: (title, detail, tone, icon) => {
+        this.overlays.pushToast(title, detail, tone, icon);
+      },
+      getPopupAnchor: () => this.hooks.getPopupAnchor(),
     });
 
     this.drawers = new DrawersView(root, store, sound, () => {
@@ -83,7 +90,7 @@ export class UIManager {
       case 'rep_complete': {
         if (ev.quality === 'perfect') {
           this.hud.spawnPopup(
-            ev.isCritical ? `CRIT PERFECT! +${formatNumber(ev.strengthGain)}` : `PERFECT! +${formatNumber(ev.strengthGain)}`,
+            ev.isCritical ? `大成功! 筋力 +${formatNumber(ev.strengthGain)}` : `ナイス! 筋力 +${formatNumber(ev.strengthGain)}`,
             'perfect',
             anchor
           );
@@ -92,9 +99,9 @@ export class UIManager {
         } else if (ev.quality === 'chaos') {
           this.hud.spawnPopup(`カオス制覇! +${formatNumber(ev.strengthGain)}`, 'perfect', anchor);
         } else if (ev.quality === 'good') {
-          this.hud.spawnPopup(`GOOD! +${formatNumber(ev.strengthGain)}`, 'good', anchor);
+          this.hud.spawnPopup(`GOOD! 筋力 +${formatNumber(ev.strengthGain)}`, 'good', anchor);
         } else {
-          this.hud.spawnPopup(`+${formatNumber(ev.strengthGain)} STR`, 'gain', anchor);
+          this.hud.spawnPopup(`筋力 +${formatNumber(ev.strengthGain)}`, 'gain', anchor);
         }
         if (ev.droppedCan) {
           this.hud.spawnPopup(
@@ -106,16 +113,24 @@ export class UIManager {
         break;
       }
       case 'momentum_bounce':
-        this.hud.spawnPopup('MOMENTUM!', 'momentum', { x: anchor.x, y: anchor.y + 18 });
+        this.hud.spawnPopup('反動ブースト!', 'momentum', { x: anchor.x, y: anchor.y + 18 });
         break;
       case 'drop_crash':
-        this.hud.spawnPopup('体勢崩壊!', 'drop', anchor);
+        this.hud.spawnPopup('バランス崩壊!', 'drop', anchor);
         break;
       case 'fever_start':
-        this.overlays.pushToast('PUMP FEVER!', '出力・筋肥大が急上昇中！', 'amber', 'flame');
+        this.overlays.pushToast('パンプフィーバー発動！', '筋力・筋肉量の成長が大幅アップ中！', 'amber', 'flame');
         break;
       case 'limit_break_start':
         this.overlays.pushToast('ビッグバン・パンプ発動！', '10秒間 実効筋力5倍＆無疲労！', 'gold', 'flame');
+        break;
+      case 'weight_unlocked':
+        this.overlays.pushToast(
+          `新ダンベル解禁！`,
+          `「${ev.weightName} (${formatMass(ev.massKg)})」が装備可能に！`,
+          'gold',
+          'dumbbell'
+        );
         break;
       case 'mastery_up':
         this.overlays.pushToast(
@@ -199,6 +214,10 @@ export class UIManager {
 
   isDrawerOpen(): boolean {
     return this.drawers.isOpen();
+  }
+
+  showHoldNudge(): void {
+    this.hud.spawnPopup('長押しで上まで持ち上げよう！', 'momentum', this.hooks.getPopupAnchor());
   }
 
   dispose(): void {

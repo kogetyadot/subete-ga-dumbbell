@@ -28,6 +28,9 @@ export class OverlaysView {
   private elTransferCancel!: HTMLButtonElement;
   private elTransferConfirm!: HTMLButtonElement;
 
+  private elGuideModal!: HTMLElement;
+  private elGuideClose!: HTMLButtonElement;
+
   private elOfflineModal!: HTMLElement;
   private elOfflineDuration!: HTMLElement;
   private elOfflineReps!: HTMLElement;
@@ -91,15 +94,15 @@ export class OverlaysView {
           </div>
 
           <div class="title-brand">
-            <span class="title-kicker">ARCADE WEIGHT-LIFTING ODYSSEY</span>
+            <span class="title-kicker">3D物理インクリメンタル筋トレ</span>
             <h1 class="title-ja">すべてがダンベル</h1>
             <p class="title-en">EVERYTHING IS A DUMBBELL</p>
           </div>
 
           <div class="title-legend" aria-label="基本操作">
-            <span class="legend-chip">${iconSvg('bolt')} <strong>HOLD</strong> 引き上げ</span>
-            <span class="legend-chip">${iconSvg('gravity')} <strong>A・D</strong> 重心維持</span>
-            <span class="legend-chip">${iconSvg('star')} <strong>頂点</strong> LOCKOUT</span>
+            <span class="legend-chip">${iconSvg('bolt')} <strong>1.</strong> 長押しで持ち上げ</span>
+            <span class="legend-chip">${iconSvg('star')} <strong>2.</strong> 光ったら離す！</span>
+            <span class="legend-chip">${iconSvg('globe')} <strong>3.</strong> 冷蔵庫・銀河へ進化</span>
           </div>
 
           <div class="title-cta-group">
@@ -114,12 +117,46 @@ export class OverlaysView {
         </div>
       </section>
 
+      <!-- Visual 3-Step Quick Guide Modal -->
+      <section class="modal-backdrop hidden" id="modal-guide" role="dialog" aria-modal="true" aria-label="遊び方ガイド">
+        <div class="modal-card guide-modal-card">
+          <div class="modal-badge">${iconSvg('help')} HOW TO PLAY</div>
+          <h2 class="modal-title">3ステップでわかる遊び方</h2>
+          <div class="guide-steps">
+            <div class="guide-step">
+              <span class="gs-num">1</span>
+              <div class="gs-body">
+                <strong>長押しで持ち上げ → 光ったら離す！</strong>
+                <p>画面・中央ボタン・Spaceキーを長押し。頂上の黄金ゾーンで離すと大成功＆パンプ獲得！</p>
+              </div>
+            </div>
+            <div class="guide-step">
+              <span class="gs-num">2</span>
+              <div class="gs-body">
+                <strong>傾いたら「← 左 / 右 →」でバランス維持</strong>
+                <p>冷蔵庫やポリタンクは傾きます。光る方向のボタン（またはA・Dキー）で支えよう。重すぎる時は一瞬離して反動バウンス！</p>
+              </div>
+            </div>
+            <div class="guide-step">
+              <span class="gs-num">3</span>
+              <div class="gs-body">
+                <strong>上部の「次の目標」に沿って巨大化！</strong>
+                <p>筋肉量で強化し、新ダンベルへ持ち替え。昇格試験を突破して商店街・大都市・宇宙・渦巻銀河へ進出しよう！</p>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-gold full-width" id="btn-guide-close">
+            ${iconSvg('check')} さあ鍛えよう！
+          </button>
+        </div>
+      </section>
+
       <!-- Title Transfer Code Restore Modal -->
       <section class="modal-backdrop hidden" id="modal-transfer" role="dialog" aria-modal="true" aria-label="引き継ぎコード復元">
         <div class="modal-card transfer-modal-card">
           <div class="modal-badge">${iconSvg('key')} DATA TRANSFER</div>
           <h2 class="modal-title">引き継ぎコードで復元</h2>
-          <p class="modal-sub">別の端末や過去のセーブで発行した「SGD1-...」コードを貼り付けてください。</p>
+          <p class="modal-sub">発行した「SGD1-...」コードを貼り付けて復元します。</p>
           <textarea
             id="title-transfer-input"
             class="transfer-textarea"
@@ -212,6 +249,9 @@ export class OverlaysView {
     this.elStartLabel = this.root.querySelector('#title-start-label')!;
     this.elTitleTransferBtn = this.root.querySelector('#btn-title-transfer')!;
 
+    this.elGuideModal = this.root.querySelector('#modal-guide')!;
+    this.elGuideClose = this.root.querySelector('#btn-guide-close')!;
+
     this.elTransferModal = this.root.querySelector('#modal-transfer')!;
     this.elTransferInput = this.root.querySelector('#title-transfer-input')!;
     this.elTransferStatus = this.root.querySelector('#title-transfer-status')!;
@@ -254,6 +294,17 @@ export class OverlaysView {
       this.hideTitle();
       this.callbacks.onStartPlay();
       this.checkOfflineModal();
+    });
+
+    this.elGuideClose.addEventListener('click', () => {
+      this.sound.playUiClick('tap');
+      this.elGuideModal.classList.add('hidden');
+    });
+    this.elGuideModal.addEventListener('click', (e) => {
+      if (e.target === this.elGuideModal) {
+        this.sound.playUiClick('tap');
+        this.elGuideModal.classList.add('hidden');
+      }
     });
 
     this.elTitleTransferBtn.addEventListener('click', () => {
@@ -308,6 +359,10 @@ export class OverlaysView {
       this.elVictoryModal.classList.add('hidden');
       this.callbacks.onOpenPrestigeDrawer();
     });
+  }
+
+  showGuide(): void {
+    this.elGuideModal.classList.remove('hidden');
   }
 
   private syncTitleCopy(): void {

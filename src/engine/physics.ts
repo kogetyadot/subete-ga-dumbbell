@@ -534,7 +534,7 @@ export function stepLiftPhysics(params: PhysicsStepParams): PhysicsStepResult {
       next.hasPeaked = true;
       next.lockoutWindow = 1.0;
     } else {
-      const decayRate = hasHyperRebound ? 0.95 : 1.32;
+      const decayRate = hasHyperRebound ? 0.62 : 0.85;
       next.lockoutWindow = Math.max(0, prev.lockoutWindow - decayRate * dt);
     }
 
@@ -544,7 +544,7 @@ export function stepLiftPhysics(params: PhysicsStepParams): PhysicsStepResult {
     const featherSnap = next.featherweightMode && next.height >= 0.98 && input.liftHeld;
 
     if (tappedAtPeak || releasedAtPeak || heldThroughPeak || featherSnap) {
-      const inSweetSpot = next.lockoutWindow >= (hasHyperRebound ? 0.35 : 0.48);
+      const inSweetSpot = next.lockoutWindow >= (hasHyperRebound ? 0.24 : 0.3);
       const tiltAbs = Math.abs(next.tiltAngle);
       const stableForm = tiltAbs < next.failAngle * 0.68;
 
